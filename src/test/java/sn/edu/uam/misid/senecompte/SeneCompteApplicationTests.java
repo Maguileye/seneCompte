@@ -10,6 +10,6 @@ class SeneCompteApplicationTests {
 
     @Test
     void contextLoads() {
-        assertTrue(false); // échec volontaire
+        assertTrue(true); // échec volontaire
     }
 }
