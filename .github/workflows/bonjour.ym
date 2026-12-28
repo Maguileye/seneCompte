@@ -1,0 +1,25 @@
+name: Bonjour
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      prenom:
+        description: Prénom à saluer
+        default: Awa
+
+jobs:
+  bonjour:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dire bonjour
+        run: |
+          echo "Bonjour ${{ inputs.prenom || 'inconnu' }}"
+          echo "Dépôt : ${{ github.repository }} commit : ${{ github.sha }}"
+          echo "Exécution n°${{ github.run_number }} déclenchée par ${{ github.event_name }}"
+      - name: Découvrir la machine du runner
+        run: |
+          cat /etc/os-release | head -2
+          nproc && free -h | head -2
+          java -version
+          docker --version
