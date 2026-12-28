@@ -10,15 +10,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ '17', '21' ]
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
 
-      - name: Installer Java 21
+      - name: Installer Java ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java }}
           cache: maven
 
       - name: Compiler, tester, empaqueter
@@ -28,14 +32,14 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rapports-tests
+          name: rapports-tests-java${{ matrix.java }}
           path: target/surefire-reports/
 
       - name: Garder le JAR
         uses: actions/upload-artifact@v4
         with:
-          name: senecompte-jar
+          name: senecompte-jar-java${{ matrix.java }}
           path: target/*.jar
 
       - name: Résumé
-        run: echo "### Build ${{ github.run_number }} - JAR prêt (commit ${{ github.sha }})" >> $GITHUB_STEP_SUMMARY
+        run: echo "### Build ${{ github.run_number }} - Java ${{ matrix.java }} (commit ${{ github.sha }})" >> $GITHUB_STEP_SUMMARY
