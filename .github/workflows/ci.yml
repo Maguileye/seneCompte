@@ -1,0 +1,41 @@
+name: CI seneCompte
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compiler, tester, empaqueter
+        run: mvn -B -ntp verify
+
+      - name: Garder les rapports de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-tests
+          path: target/surefire-reports/
+
+      - name: Garder le JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: senecompte-jar
+          path: target/*.jar
+
+      - name: Résumé
+        run: echo "### Build ${{ github.run_number }} - JAR prêt (commit ${{ github.sha }})" >> $GITHUB_STEP_SUMMARY
